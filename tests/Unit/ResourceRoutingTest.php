@@ -1,0 +1,163 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tigusigalpa\Glassnode\Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+use Tigusigalpa\Glassnode\GlassnodeClient;
+use Tigusigalpa\Glassnode\GlassnodeConfig;
+use Tigusigalpa\Glassnode\Transport\HttpResponse;
+
+/**
+ * Tests for resource category routing — verifies that each resource
+ * method calls the correct API path.
+ */
+class ResourceRoutingTest extends TestCase
+{
+    private function createClientWithCapture(array $responses, GlassnodeConfig $config = null): array
+    {
+        $config ??= new GlassnodeConfig(apiKey: 'test-key', baseUrl: 'https://api.glassnode.com');
+
+        $client = new GlassnodeClient($config);
+
+        $mockTransport = new class($responses) extends \Tigusigalpa\Glassnode\Transport\CurlTransport {
+            private array $responses;
+            private int $index = 0;
+            private array $capturedUrls = [];
+
+            public function __construct(array $responses)
+            {
+                $this->responses = $responses;
+            }
+
+            public function get(string $url, array $headers, float $timeout): HttpResponse
+            {
+                $this->capturedUrls[] = $url;
+                $response = $this->responses[min($this->index, count($this->responses) - 1)];
+                $this->index++;
+                return $response;
+            }
+
+            public function getCapturedUrls(): array
+            {
+                return $this->capturedUrls;
+            }
+        };
+
+        $reflection = new \ReflectionClass($client);
+        $property = $reflection->getProperty('curlTransport');
+        $property->setAccessible(true);
+        $property->setValue($client, $mockTransport);
+
+        return [$client, $mockTransport];
+    }
+
+    public function testAddressesActiveCountPath(): void
+    {
+        [$client, $mock] = $this->createClientWithCapture([
+            new HttpResponse(200, '[{"t":1,"v":100}]'),
+        ]);
+
+        $client->addresses->activeCount(['a' => 'BTC']);
+        $urls = $mock->getCapturedUrls();
+        $this->assertStringContainsString('/v1/metrics/addresses/active_count', $urls[0]);
+    }
+
+    public function testMarketPricePath(): void
+    {
+        [$client, $mock] = $this->createClientWithCapture([
+            new HttpResponse(200, '[{"t":1,"v":45000}]'),
+        ]);
+
+        $client->market->price(['a' => 'BTC']);
+        $urls = $mock->getCapturedUrls();
+        $this->assertStringContainsString('/v1/metrics/market/price', $urls[0]);
+    }
+
+    public function testIndicatorsSoprPath(): void
+    {
+        [$client, $mock] = $this->createClientWithCapture([
+            new HttpResponse(200, '[{"t":1,"v":1.05}]'),
+        ]);
+
+        $client->indicators->sopr(['a' => 'BTC']);
+        $urls = $mock->getCapturedUrls();
+        $this->assertStringContainsString('/v1/metrics/indicators/sopr', $urls[0]);
+    }
+
+    public function testMetadataAssetsPath(): void
+    {
+        [$client, $mock] = $this->createClientWithCapture([
+            new HttpResponse(200, '{"data":[]}'),
+        ]);
+
+        $client->metadata->assets();
+        $urls = $mock->getCapturedUrls();
+        $this->assertStringContainsString('/v1/metadata/assets', $urls[0]);
+    }
+
+    public function testMetadataMetricsPath(): void
+    {
+        [$client, $mock] = $this->createClientWithCapture([
+            new HttpResponse(200, '["/indicators/sopr"]'),
+        ]);
+
+        $client->metadata->metrics();
+        $urls = $mock->getCapturedUrls();
+        $this->assertStringContainsString('/v1/metadata/metrics', $urls[0]);
+    }
+
+    public function testMetadataMetricPath(): void
+    {
+        [$client, $mock] = $this->createClientWithCapture([
+            new HttpResponse(200, '{"path":"/indicators/sopr"}'),
+        ]);
+
+        $client->metadata->metric('/indicators/sopr');
+        $urls = $mock->getCapturedUrls();
+        $this->assertStringContainsString('/v1/metadata/metric', $urls[0]);
+        $this->assertStringContainsString('path=%2Findicators%2Fsopr', $urls[0]);
+    }
+
+    public function testUserApiUsagePath(): void
+    {
+        [$client, $mock] = $this->createClientWithCapture([
+            new HttpResponse(200, '{"creditsUsed":42}'),
+        ]);
+
+        $client->user->apiUsage();
+        $urls = $mock->getCapturedUrls();
+        $this->assertStringContainsString('/v1/user/api_usage', $urls[0]);
+    }
+
+    public function testPointInTimeGetPath(): void
+    {
+        [$client, $mock] = $this->createClientWithCapture([
+            new HttpResponse(200, '[{"t":1,"v":1.05,"computed_at":2}]'),
+        ]);
+
+        $client->pointInTime->get('/indicators/sopr_pit', ['a' => 'BTC']);
+        $urls = $mock->getCapturedUrls();
+        $this->assertStringContainsString('/v1/metrics/indicators/sopr_pit', $urls[0]);
+    }
+
+    public function testAll25ResourcesAccessible(): void
+    {
+        [$client, $mock] = $this->createClientWithCapture(
+            array_fill(0, 25, new HttpResponse(200, '[]'))
+        );
+
+        $resources = [
+            'addresses', 'bridges', 'blockchain', 'breakdowns', 'defi',
+            'derivatives', 'distribution', 'entities', 'eth2', 'fees',
+            'global', 'indicators', 'institutions', 'lightning', 'macro',
+            'market', 'mempool', 'mining', 'options', 'pointInTime',
+            'protocols', 'signals', 'supply', 'transactions', 'treasuries',
+        ];
+
+        foreach ($resources as $name) {
+            $this->assertNotNull($client->resource($name), "Resource {$name} should be accessible");
+        }
+    }
+}

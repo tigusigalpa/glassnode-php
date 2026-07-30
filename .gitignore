@@ -1,0 +1,12 @@
+/vendor/
+/.phpunit.cache/
+/.phpunit.result.cache
+/composer.lock
+/.env
+/.env.local
+/.idea/
+/.vscode/
+*.swp
+*.swo
+coverage.xml
+coverage.html

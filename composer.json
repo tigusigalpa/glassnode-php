@@ -1,0 +1,64 @@
+{
+    "name": "tigusigalpa/glassnode-php",
+    "description": "Framework-agnostic PHP SDK for the Glassnode Basic API with a first-class Laravel bridge.",
+    "keywords": [
+        "glassnode",
+        "sdk",
+        "api",
+        "crypto",
+        "bitcoin",
+        "on-chain",
+        "laravel",
+        "blockchain"
+    ],
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Igor Sazonov",
+            "email": "sovletig@gmail.com",
+            "homepage": "https://github.com/tigusigalpa"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-curl": "*",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^1.0 || ^2.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.5 || ^10.0 || ^11.0",
+        "orchestra/testbench": "^8.0 || ^9.0 || ^10.0",
+        "guzzlehttp/guzzle": "^7.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Tigusigalpa\\Glassnode\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tigusigalpa\\Glassnode\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Tigusigalpa\\Glassnode\\Laravel\\GlassnodeServiceProvider"
+            ],
+            "aliases": {
+                "Glassnode": "Tigusigalpa\\Glassnode\\Laravel\\Facades\\Glassnode"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite Unit",
+        "test:feature": "phpunit --testsuite Feature",
+        "validate": "composer validate --strict"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
