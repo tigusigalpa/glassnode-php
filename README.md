@@ -1,6 +1,6 @@
 # glassnode-php
 
-![GlassNode PHP/Laravel SDK](https://i.postimg.cc/SstfKwXF/trading-awesome-github.jpg)
+![GlassNode PHP/Laravel SDK](https://i.postimg.cc/cJjFVDPB/glassnode-php-github.jpg)
 
 [![PHP Version](https://img.shields.io/badge/PHP-8.1+-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
