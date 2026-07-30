@@ -1,21 +1,31 @@
 # glassnode-php
 
+![GlassNode PHP/Laravel SDK](https://i.postimg.cc/SstfKwXF/trading-awesome-github.jpg)
+
 [![PHP Version](https://img.shields.io/badge/PHP-8.1+-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-passing-brightgreen)]()
 [![Laravel](https://img.shields.io/badge/Laravel-10%20%7C%2011%20%7C%2012%20%7C%2013-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/)
 
-> **Unofficial** PHP SDK for the [Glassnode Basic API](https://docs.glassnode.com/basic-api/). Not affiliated with or endorsed by Glassnode.
+> **Unofficial** PHP SDK for the [Glassnode Basic API](https://docs.glassnode.com/basic-api/). Not affiliated with or
+> endorsed by Glassnode.
 
 A framework-agnostic, production-oriented PHP library for the Glassnode Basic API with a first-class Laravel bridge.
 
-If you've ever tried to pull on-chain metrics from Glassnode in a PHP project, you know the drill: hand-rolling cURL requests, manually constructing query strings, decoding JSON, and wrapping everything in try-catch blocks just to get a clean error message. This SDK takes care of all that — and goes further by making the **entire documented metric surface** discoverable and safely consumable through three layers of API:
+If you've ever tried to pull on-chain metrics from Glassnode in a PHP project, you know the drill: hand-rolling cURL
+requests, manually constructing query strings, decoding JSON, and wrapping everything in try-catch blocks just to get a
+clean error message. This SDK takes care of all that — and goes further by making the **entire documented metric
+surface** discoverable and safely consumable through three layers of API:
 
-1. **Transport/config** — `GlassnodeClient` with cURL or PSR-18 transport, immutable config, automatic retries, and rate-limit awareness
-2. **Metadata/generic** — `MetadataResource` for runtime discovery, `GlassnodeClient::get()` for any metric path (present or future)
-3. **Ergonomic category resources** — 25 typed resource classes with convenience methods that map 1:1 to Glassnode's endpoint categories
+1. **Transport/config** — `GlassnodeClient` with cURL or PSR-18 transport, immutable config, automatic retries, and
+   rate-limit awareness
+2. **Metadata/generic** — `MetadataResource` for runtime discovery, `GlassnodeClient::get()` for any metric path
+   (present or future)
+3. **Ergonomic category resources** — 25 typed resource classes with convenience methods that map 1:1 to Glassnode's
+   endpoint categories
 
-The result? You write less boilerplate, catch errors earlier, and spend more time analyzing data instead of wrestling with HTTP plumbing.
+The result? You write less boilerplate, catch errors earlier, and spend more time analyzing data instead of wrestling
+with HTTP plumbing.
 
 ## Why This SDK?
 
@@ -37,8 +47,10 @@ The result? You write less boilerplate, catch errors earlier, and spend more tim
 - **Point-in-Time metrics** with `computed_at` timestamp preservation for historically accurate analysis
 - **Header authentication** (`X-Api-Key`) by default; query-string opt-in for environments that need it
 - **Automatic retry** on HTTP 429 with `x-rate-limit-reset` support and exponential backoff
-- **Rich exception hierarchy** — `BadRequestException`, `UnauthorizedException`, `NotFoundException`, `RateLimitException`, and more, each carrying context about what went wrong
-- **PSR-18 compatible** — use any PSR-18 HTTP client (Guzzle, Symfony HTTP Client, etc.), or the built-in zero-dependency cURL transport
+- **Rich exception hierarchy** — `BadRequestException`, `UnauthorizedException`, `NotFoundException`,
+  `RateLimitException`, and more, each carrying context about what went wrong
+- **PSR-18 compatible** — use any PSR-18 HTTP client (Guzzle, Symfony HTTP Client, etc.), or the built-in
+  zero-dependency cURL transport
 - **Immutable configuration** — once created, config objects can't be accidentally mutated mid-request
 - **No network requests at boot time** — Laravel-safe, won't slow down your app startup
 
@@ -48,11 +60,14 @@ The result? You write less boilerplate, catch errors earlier, and spend more tim
 composer require tigusigalpa/glassnode-php
 ```
 
-That's it. The package has no hard dependencies beyond `ext-curl` and `ext-json` (both enabled by default in virtually every PHP installation). If you're using Laravel, the service provider and facade are auto-discovered — no manual registration needed.
+That's it. The package has no hard dependencies beyond `ext-curl` and `ext-json` (both enabled by default in virtually
+every PHP installation). If you're using Laravel, the service provider and facade are auto-discovered — no manual
+registration needed.
 
 ### Laravel Setup
 
-The package auto-discovers the service provider and facade via Laravel's package discovery. Publish the config file to customize defaults:
+The package auto-discovers the service provider and facade via Laravel's package discovery. Publish the config file to
+customize defaults:
 
 ```bash
 php artisan vendor:publish --tag=glassnode-config
@@ -64,7 +79,8 @@ This creates `config/glassnode.php` in your project. Then set your API key in `.
 GLASSNODE_API_KEY=your-api-key-here
 ```
 
-The published config file lets you override the base URL, timeout, retry settings, auth mode, and more — all in one place.
+The published config file lets you override the base URL, timeout, retry settings, auth mode, and more — all in one
+place.
 
 ### Plain PHP Setup
 
@@ -189,10 +205,14 @@ $supply = $client->supply->current(['a' => 'BTC']);
 Your Glassnode API key is the gateway to your account and its data credits. Treat it like a password.
 
 - **Never hardcode** your API key in source code, commit it to version control, or expose it in client-side code
-- Use `GlassnodeConfig::fromEnv()` in plain PHP or Laravel's `env('GLASSNODE_API_KEY')` to load from environment variables
-- The SDK uses **header mode** (`X-Api-Key`) by default — your key is sent in an HTTP header and never appears in URLs, query strings, or server access logs
-- **Query-string mode** (`api_key` parameter) is available as an opt-in for environments where headers aren't supported, but it's less secure — the key may be visible in proxy logs, browser history, or referrer headers
-- If you accidentally expose a key, rotate it immediately in [Glassnode Studio settings](https://studio.glassnode.com/settings/api)
+- Use `GlassnodeConfig::fromEnv()` in plain PHP or Laravel's `env('GLASSNODE_API_KEY')` to load from environment
+  variables
+- The SDK uses **header mode** (`X-Api-Key`) by default — your key is sent in an HTTP header and never appears in URLs,
+  query strings, or server access logs
+- **Query-string mode** (`api_key` parameter) is available as an opt-in for environments where headers aren't supported,
+  but it's less secure — the key may be visible in proxy logs, browser history, or referrer headers
+- If you accidentally expose a key, rotate it immediately
+  in [Glassnode Studio settings](https://studio.glassnode.com/settings/api)
 
 ## Authentication Modes
 
@@ -210,7 +230,8 @@ new GlassnodeConfig(apiKey: 'key', authMode: GlassnodeConfig::AUTH_MODE_QUERY)
 
 ## Configuration
 
-The `GlassnodeConfig` object is immutable — once created, its values can't change. This prevents accidental mutation mid-request in long-running processes.
+The `GlassnodeConfig` object is immutable — once created, its values can't change. This prevents accidental mutation
+mid-request in long-running processes.
 
 All configuration options with their defaults:
 
@@ -245,43 +266,46 @@ From environment variables (reads `GLASSNODE_API_KEY`, `GLASSNODE_TIMEOUT`, etc.
 $config = GlassnodeConfig::fromEnv();
 ```
 
-In Laravel, the published `config/glassnode.php` file handles all of this for you — just set the values in `.env` and the service provider wires everything up automatically.
+In Laravel, the published `config/glassnode.php` file handles all of this for you — just set the values in `.env` and
+the service provider wires everything up automatically.
 
 ## Category Resources
 
-| Resource | Client Property | Laravel Facade | Documentation |
-|---|---|---|---|
-| Addresses | `$client->addresses` | `Glassnode::addresses()` | [Addresses](https://docs.glassnode.com/basic-api/endpoints/addresses) |
-| Bridges | `$client->bridges` | `Glassnode::bridges()` | [Bridges](https://docs.glassnode.com/basic-api/endpoints/bridges) |
-| Blockchain | `$client->blockchain` | `Glassnode::blockchain()` | [Blockchain](https://docs.glassnode.com/basic-api/endpoints/blockchain) |
-| Breakdowns | `$client->breakdowns` | `Glassnode::breakdowns()` | [Breakdowns](https://docs.glassnode.com/basic-api/endpoints/breakdowns) |
-| DeFi | `$client->defi` | `Glassnode::defi()` | [DeFi](https://docs.glassnode.com/basic-api/endpoints/defi) |
-| Derivatives | `$client->derivatives` | `Glassnode::derivatives()` | [Derivatives](https://docs.glassnode.com/basic-api/endpoints/derivatives) |
-| Distribution | `$client->distribution` | `Glassnode::distribution()` | [Distribution](https://docs.glassnode.com/basic-api/endpoints/distribution) |
-| Entities | `$client->entities` | `Glassnode::entities()` | [Entities](https://docs.glassnode.com/basic-api/endpoints/entities) |
-| ETH 2.0 | `$client->eth2` | `Glassnode::eth2()` | [ETH 2.0](https://docs.glassnode.com/basic-api/endpoints/eth2) |
-| Fees | `$client->fees` | `Glassnode::fees()` | [Fees](https://docs.glassnode.com/basic-api/endpoints/fees) |
-| Global | `$client->global` | `Glassnode::global()` | [Global](https://docs.glassnode.com/basic-api/endpoints/global) |
-| Indicators | `$client->indicators` | `Glassnode::indicators()` | [Indicators](https://docs.glassnode.com/basic-api/endpoints/indicators) |
-| Institutions | `$client->institutions` | `Glassnode::institutions()` | [Institutions](https://docs.glassnode.com/basic-api/endpoints/institutions) |
-| Lightning | `$client->lightning` | `Glassnode::lightning()` | [Lightning](https://docs.glassnode.com/basic-api/endpoints/lightning) |
-| Macro | `$client->macro` | `Glassnode::macro()` | [Macro](https://docs.glassnode.com/basic-api/endpoints/macro) |
-| Market | `$client->market` | `Glassnode::market()` | [Market](https://docs.glassnode.com/basic-api/endpoints/market) |
-| Mempool | `$client->mempool` | `Glassnode::mempool()` | [Mempool](https://docs.glassnode.com/basic-api/endpoints/mempool) |
-| Mining | `$client->mining` | `Glassnode::mining()` | [Mining](https://docs.glassnode.com/basic-api/endpoints/mining) |
-| Options | `$client->options` | `Glassnode::options()` | [Options](https://docs.glassnode.com/basic-api/endpoints/options) |
-| Point-In-Time | `$client->pointInTime` | `Glassnode::pointInTime()` | [PIT](https://docs.glassnode.com/basic-api/endpoints/pit) |
-| Protocols | `$client->protocols` | `Glassnode::protocols()` | [Protocols](https://docs.glassnode.com/basic-api/endpoints/protocols) |
-| Signals | `$client->signals` | `Glassnode::signals()` | [Signals](https://docs.glassnode.com/basic-api/endpoints/signals) |
-| Supply | `$client->supply` | `Glassnode::supply()` | [Supply](https://docs.glassnode.com/basic-api/endpoints/supply) |
-| Transactions | `$client->transactions` | `Glassnode::transactions()` | [Transactions](https://docs.glassnode.com/basic-api/endpoints/transactions) |
-| Treasuries | `$client->treasuries` | `Glassnode::treasuries()` | [Treasuries](https://docs.glassnode.com/basic-api/endpoints/treasuries) |
+| Resource      | Client Property         | Laravel Facade              | Documentation                                                               |
+|---------------|-------------------------|-----------------------------|-----------------------------------------------------------------------------|
+| Addresses     | `$client->addresses`    | `Glassnode::addresses()`    | [Addresses](https://docs.glassnode.com/basic-api/endpoints/addresses)       |
+| Bridges       | `$client->bridges`      | `Glassnode::bridges()`      | [Bridges](https://docs.glassnode.com/basic-api/endpoints/bridges)           |
+| Blockchain    | `$client->blockchain`   | `Glassnode::blockchain()`   | [Blockchain](https://docs.glassnode.com/basic-api/endpoints/blockchain)     |
+| Breakdowns    | `$client->breakdowns`   | `Glassnode::breakdowns()`   | [Breakdowns](https://docs.glassnode.com/basic-api/endpoints/breakdowns)     |
+| DeFi          | `$client->defi`         | `Glassnode::defi()`         | [DeFi](https://docs.glassnode.com/basic-api/endpoints/defi)                 |
+| Derivatives   | `$client->derivatives`  | `Glassnode::derivatives()`  | [Derivatives](https://docs.glassnode.com/basic-api/endpoints/derivatives)   |
+| Distribution  | `$client->distribution` | `Glassnode::distribution()` | [Distribution](https://docs.glassnode.com/basic-api/endpoints/distribution) |
+| Entities      | `$client->entities`     | `Glassnode::entities()`     | [Entities](https://docs.glassnode.com/basic-api/endpoints/entities)         |
+| ETH 2.0       | `$client->eth2`         | `Glassnode::eth2()`         | [ETH 2.0](https://docs.glassnode.com/basic-api/endpoints/eth2)              |
+| Fees          | `$client->fees`         | `Glassnode::fees()`         | [Fees](https://docs.glassnode.com/basic-api/endpoints/fees)                 |
+| Global        | `$client->global`       | `Glassnode::global()`       | [Global](https://docs.glassnode.com/basic-api/endpoints/global)             |
+| Indicators    | `$client->indicators`   | `Glassnode::indicators()`   | [Indicators](https://docs.glassnode.com/basic-api/endpoints/indicators)     |
+| Institutions  | `$client->institutions` | `Glassnode::institutions()` | [Institutions](https://docs.glassnode.com/basic-api/endpoints/institutions) |
+| Lightning     | `$client->lightning`    | `Glassnode::lightning()`    | [Lightning](https://docs.glassnode.com/basic-api/endpoints/lightning)       |
+| Macro         | `$client->macro`        | `Glassnode::macro()`        | [Macro](https://docs.glassnode.com/basic-api/endpoints/macro)               |
+| Market        | `$client->market`       | `Glassnode::market()`       | [Market](https://docs.glassnode.com/basic-api/endpoints/market)             |
+| Mempool       | `$client->mempool`      | `Glassnode::mempool()`      | [Mempool](https://docs.glassnode.com/basic-api/endpoints/mempool)           |
+| Mining        | `$client->mining`       | `Glassnode::mining()`       | [Mining](https://docs.glassnode.com/basic-api/endpoints/mining)             |
+| Options       | `$client->options`      | `Glassnode::options()`      | [Options](https://docs.glassnode.com/basic-api/endpoints/options)           |
+| Point-In-Time | `$client->pointInTime`  | `Glassnode::pointInTime()`  | [PIT](https://docs.glassnode.com/basic-api/endpoints/pit)                   |
+| Protocols     | `$client->protocols`    | `Glassnode::protocols()`    | [Protocols](https://docs.glassnode.com/basic-api/endpoints/protocols)       |
+| Signals       | `$client->signals`      | `Glassnode::signals()`      | [Signals](https://docs.glassnode.com/basic-api/endpoints/signals)           |
+| Supply        | `$client->supply`       | `Glassnode::supply()`       | [Supply](https://docs.glassnode.com/basic-api/endpoints/supply)             |
+| Transactions  | `$client->transactions` | `Glassnode::transactions()` | [Transactions](https://docs.glassnode.com/basic-api/endpoints/transactions) |
+| Treasuries    | `$client->treasuries`   | `Glassnode::treasuries()`   | [Treasuries](https://docs.glassnode.com/basic-api/endpoints/treasuries)     |
 
 **Full endpoint coverage:** [docs/endpoint-coverage.md](docs/endpoint-coverage.md)
 
 ## Generic Metric API
 
-The 25 category resources cover every documented endpoint category, but Glassnode occasionally adds new metrics before a typed wrapper exists. The generic API ensures you're never blocked — it works with **any** valid metric path, present or future:
+The 25 category resources cover every documented endpoint category, but Glassnode occasionally adds new metrics before a
+typed wrapper exists. The generic API ensures you're never blocked — it works with **any** valid metric path, present or
+future:
 
 ```php
 // Raw decoded JSON — works with any metric path
@@ -300,21 +324,22 @@ $data = $client->get('/v1/metrics/market/price_ohlc', [
 
 ### Common Query Parameters
 
-| Parameter | Description | Example |
-|---|---|---|
-| `a` | Asset symbol | `'BTC'`, `'ETH'` |
-| `i` | Resolution interval | `'10m'`, `'1h'`, `'24h'`, `'1w'`, `'1month'` |
-| `s` | Since (Unix timestamp) | `1609459200` |
-| `u` | Until (Unix timestamp) | `1609545600` |
-| `c` | Currency (market metrics) | `'USD'`, `'EUR'` |
-| `f` | Response format | `'Json'`, `'CSV'` |
-| `timestamp_format` | Timestamp format | `'unix'`, `'humanized'`, `'humanized-30d'` |
+| Parameter          | Description               | Example                                      |
+|--------------------|---------------------------|----------------------------------------------|
+| `a`                | Asset symbol              | `'BTC'`, `'ETH'`                             |
+| `i`                | Resolution interval       | `'10m'`, `'1h'`, `'24h'`, `'1w'`, `'1month'` |
+| `s`                | Since (Unix timestamp)    | `1609459200`                                 |
+| `u`                | Until (Unix timestamp)    | `1609545600`                                 |
+| `c`                | Currency (market metrics) | `'USD'`, `'EUR'`                             |
+| `f`                | Response format           | `'Json'`, `'CSV'`                            |
+| `timestamp_format` | Timestamp format          | `'unix'`, `'humanized'`, `'humanized-30d'`   |
 
 Use `metadata/metric` to discover which parameters a specific metric accepts.
 
 ## Bulk Metrics
 
-Bulk endpoints let you fetch data for multiple assets in a single request, saving on rate limits. However, **credits are still consumed per asset** — so a bulk call for 5 assets costs the same as 5 individual calls.
+Bulk endpoints let you fetch data for multiple assets in a single request, saving on rate limits. However, **credits are
+still consumed per asset** — so a bulk call for 5 assets costs the same as 5 individual calls.
 
 ```php
 // Fetch MVRV for BTC and ETH in one call
@@ -334,7 +359,8 @@ $resp = $client->get('/v1/metrics/market/mvrv/bulk', [
 
 ## Error Handling
 
-The SDK throws a rich hierarchy of exceptions, so you can catch exactly the errors you care about without parsing error messages or HTTP status codes yourself:
+The SDK throws a rich hierarchy of exceptions, so you can catch exactly the errors you care about without parsing error
+messages or HTTP status codes yourself:
 
 ```php
 use Tigusigalpa\Glassnode\Exceptions\BadRequestException;
@@ -377,11 +403,14 @@ GlassnodeException (base)
 └── TransportException         (network/HTTP errors)
 ```
 
-Each exception carries the HTTP status code, response body, and (for `RateLimitException`) the `rateLimitReset` value from the `x-rate-limit-reset` header.
+Each exception carries the HTTP status code, response body, and (for `RateLimitException`) the `rateLimitReset` value
+from the `x-rate-limit-reset` header.
 
 ## PSR-18 HTTP Client Support
 
-The SDK ships with a zero-dependency cURL transport that works out of the box. But if you're already using Guzzle, Symfony HTTP Client, or any other PSR-18 compatible client in your project, you can plug it in directly — no need for a second HTTP dependency:
+The SDK ships with a zero-dependency cURL transport that works out of the box. But if you're already using Guzzle,
+Symfony HTTP Client, or any other PSR-18 compatible client in your project, you can plug it in directly — no need for a
+second HTTP dependency:
 
 ```php
 use GuzzleHttp\Client;
@@ -395,11 +424,13 @@ $client = new GlassnodeClient(
 );
 ```
 
-This is particularly useful in Symfony projects (which ship with their own HTTP client) or in projects where you need custom middleware like request logging, circuit breakers, or proxy configuration.
+This is particularly useful in Symfony projects (which ship with their own HTTP client) or in projects where you need
+custom middleware like request logging, circuit breakers, or proxy configuration.
 
 ## Retry Behavior
 
-Nobody likes getting rate-limited. The SDK handles 429 responses automatically so you don't have to wrap every call in retry logic:
+Nobody likes getting rate-limited. The SDK handles 429 responses automatically so you don't have to wrap every call in
+retry logic:
 
 - **Retries only `GET` requests** on HTTP 429 — non-idempotent methods are never retried
 - **Honors `x-rate-limit-reset`** header when present — waits exactly as long as the server tells us
@@ -407,19 +438,22 @@ Nobody likes getting rate-limited. The SDK handles 429 responses automatically s
 - **Never retries** 400, 401, or 404 — these are client errors that won't resolve by retrying
 - **Configurable** via `retryAttempts` (default: 3) and `retryDelay` (default: 1.0s)
 
-If all retry attempts are exhausted, a `RateLimitException` is thrown with the `rateLimitReset` value (if available) so your application can decide how to handle it — queue the request, alert the user, or back off further.
+If all retry attempts are exhausted, a `RateLimitException` is thrown with the `rateLimitReset` value (if available) so
+your application can decide how to handle it — queue the request, alert the user, or back off further.
 
 ## Rate Limits
 
-Rate limits are governed by Glassnode's servers and depend on your subscription tier. The API returns these headers on every response, so you can monitor your usage proactively:
+Rate limits are governed by Glassnode's servers and depend on your subscription tier. The API returns these headers on
+every response, so you can monitor your usage proactively:
 
-| Header | Description |
-|---|---|
-| `x-rate-limit-limit` | Total request limit per minute (e.g. 600 for standard tier) |
-| `x-rate-limit-remaining` | Requests remaining in the current window |
-| `x-rate-limit-reset` | Seconds until the limit resets |
+| Header                   | Description                                                 |
+|--------------------------|-------------------------------------------------------------|
+| `x-rate-limit-limit`     | Total request limit per minute (e.g. 600 for standard tier) |
+| `x-rate-limit-remaining` | Requests remaining in the current window                    |
+| `x-rate-limit-reset`     | Seconds until the limit resets                              |
 
-Metadata endpoints are separately limited to 1200 req/min, so you can discover metrics freely without worrying about impacting your data request budget.
+Metadata endpoints are separately limited to 1200 req/min, so you can discover metrics freely without worrying about
+impacting your data request budget.
 
 ### Tips for Staying Within Limits
 
@@ -430,18 +464,21 @@ Metadata endpoints are separately limited to 1200 req/min, so you can discover m
 
 ## Data Credits
 
-Glassnode charges data credits per request, not per data point. Understanding the credit model helps you avoid surprises:
+Glassnode charges data credits per request, not per data point. Understanding the credit model helps you avoid
+surprises:
 
 - **BTC**: 1 credit per request
 - **All other assets**: 2 credits per request
 - **Bulk endpoints**: credits = sum of individual calls (e.g., 5 assets = 5× credits)
 - **Monitor usage** via `$client->user->apiUsage()` or [Studio settings](https://studio.glassnode.com/settings/api)
 
-If you're building a dashboard that pulls many metrics, consider caching results and refreshing on a schedule rather than polling continuously.
+If you're building a dashboard that pulls many metrics, consider caching results and refreshing on a schedule rather
+than polling continuously.
 
 ## Testing
 
-The test suite uses mocked HTTP transports — no API key or live requests are required, so you can run the full suite anywhere:
+The test suite uses mocked HTTP transports — no API key or live requests are required, so you can run the full suite
+anywhere:
 
 ```bash
 composer install
@@ -454,7 +491,8 @@ For verbose output with test names:
 vendor/bin/phpunit --testdox
 ```
 
-The suite includes 41 tests (37 unit + 4 feature) covering all resources, error handling, retry logic, configuration, and the Laravel bridge.
+The suite includes 41 tests (37 unit + 4 feature) covering all resources, error handling, retry logic, configuration,
+and the Laravel bridge.
 
 ## Examples
 
@@ -476,42 +514,49 @@ The `examples/` directory contains ready-to-run scripts you can adapt for your o
 <details>
 <summary><strong>Do I need a Glassnode account to use this SDK?</strong></summary>
 
-Yes. You need a Glassnode account with an API key. Sign up at [studio.glassnode.com](https://studio.glassnode.com/) — there's a free tier with limited credits to get started.
+Yes. You need a Glassnode account with an API key. Sign up at [studio.glassnode.com](https://studio.glassnode.com/) —
+there's a free tier with limited credits to get started.
 </details>
 
 <details>
 <summary><strong>Is this an official Glassnode product?</strong></summary>
 
-No. This is an unofficial, community-built SDK. It's not affiliated with or endorsed by Glassnode. The official API documentation is at [docs.glassnode.com](https://docs.glassnode.com/).
+No. This is an unofficial, community-built SDK. It's not affiliated with or endorsed by Glassnode. The official API
+documentation is at [docs.glassnode.com](https://docs.glassnode.com/).
 </details>
 
 <details>
 <summary><strong>Does the SDK work without Laravel?</strong></summary>
 
-Absolutely. The core library is framework-agnostic. The Laravel bridge is an optional layer on top — if you're using plain PHP, Symfony, or any other framework, just instantiate `GlassnodeClient` directly.
+Absolutely. The core library is framework-agnostic. The Laravel bridge is an optional layer on top — if you're using
+plain PHP, Symfony, or any other framework, just instantiate `GlassnodeClient` directly.
 </details>
 
 <details>
 <summary><strong>What happens when Glassnode adds new metrics?</strong></summary>
 
-The generic API (`$client->get()`) works with any valid metric path, so you can use new metrics immediately even before a typed wrapper is added. Check `metadata/metrics` to discover new paths at runtime.
+The generic API (`$client->get()`) works with any valid metric path, so you can use new metrics immediately even before
+a typed wrapper is added. Check `metadata/metrics` to discover new paths at runtime.
 </details>
 
 <details>
 <summary><strong>Can I use this in a long-running process (queue worker, daemon)?</strong></summary>
 
-Yes. The `GlassnodeConfig` is immutable, and the `GlassnodeClient` is safe to reuse across requests. The cURL transport creates fresh handles per request, so there's no state leakage between calls.
+Yes. The `GlassnodeConfig` is immutable, and the `GlassnodeClient` is safe to reuse across requests. The cURL transport
+creates fresh handles per request, so there's no state leakage between calls.
 </details>
 
 <details>
 <summary><strong>How do I get CSV format instead of JSON?</strong></summary>
 
-Pass `'f' => 'CSV'` in the query parameters. The SDK returns the raw CSV string as-is. JSON (the default) is automatically decoded into PHP arrays.
+Pass `'f' => 'CSV'` in the query parameters. The SDK returns the raw CSV string as-is. JSON (the default) is
+automatically decoded into PHP arrays.
 </details>
 
 ## Contributing
 
-Contributions are welcome! Whether it's a bug fix, a new example, improved documentation, or a feature — here's how to get started:
+Contributions are welcome! Whether it's a bug fix, a new example, improved documentation, or a feature — here's how to
+get started:
 
 1. **Fork** the repository and create your branch from `main`
 2. **Run tests** to make sure everything passes before you start: `vendor/bin/phpunit`
@@ -522,6 +567,7 @@ Contributions are welcome! Whether it's a bug fix, a new example, improved docum
 ### Reporting Issues
 
 Found a bug or have a feature request? Please open an issue on GitHub with:
+
 - A clear description of the problem or request
 - Steps to reproduce (for bugs)
 - Expected vs. actual behavior
@@ -533,7 +579,8 @@ See [CHANGELOG.md](CHANGELOG.md) for version history and breaking changes.
 
 ## Author
 
-**Igor Sazonov** — [sovletig@gmail.com](mailto:sovletig@gmail.com) — [github.com/tigusigalpa](https://github.com/tigusigalpa)
+**Igor
+Sazonov** — [sovletig@gmail.com](mailto:sovletig@gmail.com) — [github.com/tigusigalpa](https://github.com/tigusigalpa)
 
 ## License
 
