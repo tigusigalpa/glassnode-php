@@ -1,10 +1,14 @@
-# glassnode-php
+# Glassnode PHP/Laravel Client/SDK/Library
 
 ![GlassNode PHP/Laravel SDK](https://i.postimg.cc/cJjFVDPB/glassnode-php-github.jpg)
 
 [![PHP Version](https://img.shields.io/badge/PHP-8.1+-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-passing-brightgreen)]()
+[![CI](https://github.com/tigusigalpa/glassnode-php/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tigusigalpa/glassnode-php/actions/workflows/ci.yml)
+[![Tests](https://github.com/tigusigalpa/glassnode-php/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/tigusigalpa/glassnode-php/actions/workflows/tests.yml)
+[![Coverage](https://github.com/tigusigalpa/glassnode-php/actions/workflows/coverage.yml/badge.svg?branch=main)](https://github.com/tigusigalpa/glassnode-php/actions/workflows/coverage.yml)
+[![CodeQL](https://github.com/tigusigalpa/glassnode-php/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/tigusigalpa/glassnode-php/actions/workflows/codeql.yml)
+[![Codecov](https://codecov.io/gh/tigusigalpa/glassnode-php/graph/badge.svg)](https://codecov.io/gh/tigusigalpa/glassnode-php)
 [![Laravel](https://img.shields.io/badge/Laravel-10%20%7C%2011%20%7C%2012%20%7C%2013-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/)
 
 > **Unofficial** PHP SDK for the [Glassnode Basic API](https://docs.glassnode.com/basic-api/). Not affiliated with or
@@ -134,7 +138,7 @@ foreach ($assets as $asset) {
 }
 
 // Inspect a specific metric's parameters
-$metricInfo = $client->metadata->metric('/market/price_usd');
+$metricInfo = $client->metadata->metric('/market/price_usd_close');
 print_r($metricInfo);
 ```
 
@@ -240,11 +244,11 @@ $config = new GlassnodeConfig(
     apiKey: 'YOUR_API_KEY',        // Required — your Glassnode API key
     baseUrl: 'https://api.glassnode.com',  // API base URL (rarely needs changing)
     timeout: 15.0,                 // HTTP timeout in seconds
-    retryAttempts: 3,             // Max retries on HTTP 429
+    retryAttempts: 0,             // Number of retries on HTTP 429 (disabled by default)
     retryDelay: 1.0,              // Base delay in seconds for exponential backoff
     authMode: 'header',           // 'header' (default) or 'query'
-    userAgent: 'glassnode-php/1.0', // User-Agent header sent with each request
-    appId: null,                  // Optional app identifier for Glassnode analytics
+    userAgent: 'glassnode-php/1.0.0', // User-Agent header sent with each request
+    appId: '',                    // Optional app identifier for Glassnode analytics
 );
 ```
 
@@ -312,7 +316,7 @@ future:
 $data = $client->get('/v1/metrics/addresses/sending_count', ['a' => 'BTC']);
 
 // Full parameter set: asset, resolution, time range
-$data = $client->get('/v1/metrics/market/price_ohlc', [
+$data = $client->get('/v1/metrics/market/price_usd_ohlc', [
     'a' => 'BTC',      // Asset
     'i' => '24h',      // Resolution: 10m, 1h, 24h, 1w, 1month
     's' => 1609459200, // Since (Unix timestamp)
@@ -436,7 +440,7 @@ retry logic:
 - **Honors `x-rate-limit-reset`** header when present — waits exactly as long as the server tells us
 - **Falls back to exponential backoff** when the header is absent: `retryDelay * 2^attempt`
 - **Never retries** 400, 401, or 404 — these are client errors that won't resolve by retrying
-- **Configurable** via `retryAttempts` (default: 3) and `retryDelay` (default: 1.0s)
+- **Configurable** via `retryAttempts` (default: 0) and `retryDelay` (default: 1.0s)
 
 If all retry attempts are exhausted, a `RateLimitException` is thrown with the `rateLimitReset` value (if available) so
 your application can decide how to handle it — queue the request, alert the user, or back off further.

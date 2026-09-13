@@ -38,7 +38,7 @@ class CurlTransport
             CURLOPT_URL => $url,
             CURLOPT_HTTPHEADER => $headerLines,
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => $timeout,
+            CURLOPT_TIMEOUT_MS => max(1, (int) round($timeout * 1_000)),
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_MAXREDIRS => 3,
             CURLOPT_HEADER => true,

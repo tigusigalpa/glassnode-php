@@ -237,12 +237,12 @@ This document maps every Glassnode Basic API endpoint category to the SDK method
 
 | Metric Path | SDK Method | Bulk | Status |
 |---|---|---|---|
-| `/macro/usa_interest_rate` | `$client->macro->usInterestRate()` | N/A | Typed wrapper |
-| `/macro/usa_central_bank_balance_sheet` | `$client->macro->usCentralBankBalanceSheet()` | N/A | Typed wrapper |
-| `/macro/usa_gdp` | `$client->macro->usGDP()` | N/A | Typed wrapper |
-| `/macro/usa_core_inflation_rate` | `$client->macro->usCoreInflationRate()` | N/A | Typed wrapper |
-| `/macro/usa_money_supply_m2` | `$client->macro->usMoneySupplyM2()` | N/A | Typed wrapper |
-| `/macro/eu_interest_rate` | `$client->macro->euroAreaInterestRate()` | N/A | Typed wrapper |
+| `/macro/us_interest_rate` | `$client->macro->usInterestRate()` | N/A | Typed wrapper |
+| `/macro/us_central_bank_balance_sheet` | `$client->macro->usCentralBankBalanceSheet()` | N/A | Typed wrapper |
+| `/macro/us_gdp` | `$client->macro->usGDP()` | N/A | Typed wrapper |
+| `/macro/us_core_inflation_rate` | `$client->macro->usCoreInflationRate()` | N/A | Typed wrapper |
+| `/macro/us_money_supply_m2` | `$client->macro->usMoneySupplyM2()` | N/A | Typed wrapper |
+| `/macro/euro_interest_rate` | `$client->macro->euroAreaInterestRate()` | N/A | Typed wrapper |
 | Any other `/macro/*` | `$client->macro->getRaw()` | N/A | Generic client |
 
 ### Market
@@ -251,12 +251,12 @@ This document maps every Glassnode Basic API endpoint category to the SDK method
 
 | Metric Path | SDK Method | Bulk | Status |
 |---|---|---|---|
-| `/market/price` | `$client->market->price()` | Check metadata | Typed wrapper |
-| `/market/price_ohlc` | `$client->market->priceOHLC()` | Check metadata | Typed wrapper |
-| `/market/marketcap` | `$client->market->marketCap()` | Check metadata | Typed wrapper |
+| `/market/price_usd_close` | `$client->market->price()` | Check metadata | Typed wrapper |
+| `/market/price_usd_ohlc` | `$client->market->priceOHLC()` | Check metadata | Typed wrapper |
+| `/market/marketcap_usd` | `$client->market->marketCap()` | Check metadata | Typed wrapper |
 | `/market/mvrv` | `$client->market->mvrv()` | Check metadata | Typed wrapper |
-| `/market/marketcap_realized` | `$client->market->realizedCap()` | Check metadata | Typed wrapper |
-| `/market/price_realized` | `$client->market->realizedPrice()` | Check metadata | Typed wrapper |
+| `/market/marketcap_realized_usd` | `$client->market->realizedCap()` | Check metadata | Typed wrapper |
+| `/market/price_realized_usd` | `$client->market->realizedPrice()` | Check metadata | Typed wrapper |
 | `/market/btc_dominance` | `$client->market->btcDominance()` | Check metadata | Typed wrapper |
 | `/market/volume` | `$client->market->spotVolume()` | Check metadata | Typed wrapper |
 | `/market/volume_usd_24h` | `$client->market->spotVolume24h()` | Check metadata | Typed wrapper |

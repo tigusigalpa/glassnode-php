@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace Tigusigalpa\Glassnode\Tests\Unit;
 
+use GuzzleHttp\Psr7\HttpFactory;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Client\ClientExceptionInterface;
+use Psr\Http\Client\ClientInterface as Psr18Client;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
+use Tigusigalpa\Glassnode\Exceptions\ApiException;
 use Tigusigalpa\Glassnode\Exceptions\BadRequestException;
 use Tigusigalpa\Glassnode\Exceptions\ConfigurationException;
 use Tigusigalpa\Glassnode\Exceptions\NotFoundException;
 use Tigusigalpa\Glassnode\Exceptions\RateLimitException;
+use Tigusigalpa\Glassnode\Exceptions\TransportException;
 use Tigusigalpa\Glassnode\Exceptions\UnauthorizedException;
 use Tigusigalpa\Glassnode\GlassnodeClient;
 use Tigusigalpa\Glassnode\GlassnodeConfig;
@@ -118,7 +125,7 @@ class GlassnodeClientTest extends TestCase
         );
 
         $client = $this->createClient([$response]);
-        $result = $client->get('/v1/metrics/market/price', ['a' => 'BTC']);
+        $result = $client->get('/v1/metrics/market/price_usd_close', ['a' => 'BTC']);
 
         $this->assertIsArray($result);
         $this->assertCount(1, $result);
@@ -162,6 +169,20 @@ class GlassnodeClientTest extends TestCase
 
         $this->expectException(BadRequestException::class);
         $client->get('/v1/metrics/indicators/sopr', ['a' => 'BTC']);
+    }
+
+    public function testApiErrorWithNonObjectJsonBodyIsWrapped(): void
+    {
+        $response = new HttpResponse(statusCode: 500, body: '"upstream error"');
+        $client = $this->createClient([$response]);
+
+        try {
+            $client->get('/v1/metrics/indicators/sopr', ['a' => 'BTC']);
+            $this->fail('Expected an API exception.');
+        } catch (ApiException $exception) {
+            $this->assertSame(500, $exception->statusCode);
+            $this->assertSame([], $exception->responseBody);
+        }
     }
 
     public function testGetRateLimitedNoRetry(): void
@@ -320,7 +341,7 @@ class GlassnodeClientTest extends TestCase
         );
 
         $client = $this->createClient([$response]);
-        $result = $client->get('/v1/metrics/market/price_ohlc', ['a' => 'BTC']);
+        $result = $client->get('/v1/metrics/market/price_usd_ohlc', ['a' => 'BTC']);
 
         $this->assertIsArray($result);
         $this->assertSame(100, $result[0]['o']['high']);
@@ -340,6 +361,66 @@ class GlassnodeClientTest extends TestCase
         $this->assertIsArray($result);
         $this->assertArrayHasKey('data', $result);
         $this->assertCount(1, $result['data']);
+
+        $reflection = new \ReflectionClass($client);
+        $property = $reflection->getProperty('resources');
+        $property->setAccessible(true);
+        $mock = $property->getValue($client)['__mockTransport'];
+
+        $this->assertSame(
+            'https://api.glassnode.com/v1/metrics/market/mvrv/bulk?a=BTC&a=ETH',
+            $mock->getCapturedUrls()[0],
+        );
+    }
+
+    public function testPsr18ClientErrorsAreWrappedAsTransportExceptions(): void
+    {
+        $psrClient = new class implements Psr18Client {
+            public function sendRequest(RequestInterface $request): ResponseInterface
+            {
+                throw new class('connection refused') extends \RuntimeException implements ClientExceptionInterface {
+                };
+            }
+        };
+
+        $client = new GlassnodeClient(
+            new GlassnodeConfig(apiKey: 'test-api-key'),
+            $psrClient,
+            new HttpFactory(),
+        );
+
+        try {
+            $client->get('/v1/metrics/indicators/sopr', ['a' => 'BTC']);
+            $this->fail('Expected a transport exception.');
+        } catch (TransportException $exception) {
+            $this->assertSame('PSR-18 request failed: connection refused', $exception->getMessage());
+            $this->assertInstanceOf(ClientExceptionInterface::class, $exception->getPrevious());
+        }
+    }
+
+    public function testPsr18ClientAndRequestFactoryMustBeProvidedTogether(): void
+    {
+        $this->expectException(ConfigurationException::class);
+
+        new GlassnodeClient(
+            new GlassnodeConfig(apiKey: 'test-api-key'),
+            new class implements Psr18Client {
+                public function sendRequest(RequestInterface $request): ResponseInterface
+                {
+                    throw new \LogicException('not called');
+                }
+            },
+        );
+    }
+
+    public function testInvalidAuthenticationModeIsRejected(): void
+    {
+        $this->expectException(ConfigurationException::class);
+
+        new GlassnodeClient(new GlassnodeConfig(
+            apiKey: 'test-api-key',
+            authMode: 'invalid',
+        ));
     }
 
     public function testConfigDefaults(): void

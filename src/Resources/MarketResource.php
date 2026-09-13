@@ -15,17 +15,17 @@ final class MarketResource extends AbstractResource
 
     public function price(array $query = []): mixed
     {
-        return $this->request($this->metricPath('price', self::CATEGORY), $query);
+        return $this->request($this->metricPath('price_usd_close', self::CATEGORY), $query);
     }
 
     public function priceOHLC(array $query = []): mixed
     {
-        return $this->request($this->metricPath('price_ohlc', self::CATEGORY), $query);
+        return $this->request($this->metricPath('price_usd_ohlc', self::CATEGORY), $query);
     }
 
     public function marketCap(array $query = []): mixed
     {
-        return $this->request($this->metricPath('marketcap', self::CATEGORY), $query);
+        return $this->request($this->metricPath('marketcap_usd', self::CATEGORY), $query);
     }
 
     public function mvrv(array $query = []): mixed
@@ -35,12 +35,12 @@ final class MarketResource extends AbstractResource
 
     public function realizedCap(array $query = []): mixed
     {
-        return $this->request($this->metricPath('marketcap_realized', self::CATEGORY), $query);
+        return $this->request($this->metricPath('marketcap_realized_usd', self::CATEGORY), $query);
     }
 
     public function realizedPrice(array $query = []): mixed
     {
-        return $this->request($this->metricPath('price_realized', self::CATEGORY), $query);
+        return $this->request($this->metricPath('price_realized_usd', self::CATEGORY), $query);
     }
 
     public function btcDominance(array $query = []): mixed

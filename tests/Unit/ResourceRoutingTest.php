@@ -64,15 +64,59 @@ class ResourceRoutingTest extends TestCase
         $this->assertStringContainsString('/v1/metrics/addresses/active_count', $urls[0]);
     }
 
-    public function testMarketPricePath(): void
+    public function testCorrectedMarketRoutes(): void
     {
         [$client, $mock] = $this->createClientWithCapture([
             new HttpResponse(200, '[{"t":1,"v":45000}]'),
+            new HttpResponse(200, '[{"t":1,"o":{}}]'),
+            new HttpResponse(200, '[{"t":1,"v":45000}]'),
+            new HttpResponse(200, '[{"t":1,"v":22000}]'),
+            new HttpResponse(200, '[{"t":1,"v":22000}]'),
         ]);
 
         $client->market->price(['a' => 'BTC']);
+        $client->market->priceOHLC(['a' => 'BTC']);
+        $client->market->marketCap(['a' => 'BTC']);
+        $client->market->realizedCap(['a' => 'BTC']);
+        $client->market->realizedPrice(['a' => 'BTC']);
         $urls = $mock->getCapturedUrls();
-        $this->assertStringContainsString('/v1/metrics/market/price', $urls[0]);
+
+        $this->assertSame([
+            'https://api.glassnode.com/v1/metrics/market/price_usd_close?a=BTC',
+            'https://api.glassnode.com/v1/metrics/market/price_usd_ohlc?a=BTC',
+            'https://api.glassnode.com/v1/metrics/market/marketcap_usd?a=BTC',
+            'https://api.glassnode.com/v1/metrics/market/marketcap_realized_usd?a=BTC',
+            'https://api.glassnode.com/v1/metrics/market/price_realized_usd?a=BTC',
+        ], $urls);
+    }
+
+    public function testCorrectedMacroRoutes(): void
+    {
+        [$client, $mock] = $this->createClientWithCapture([
+            new HttpResponse(200, '[{"t":1,"v":5.25}]'),
+            new HttpResponse(200, '[{"t":1,"v":1}]'),
+            new HttpResponse(200, '[{"t":1,"v":1}]'),
+            new HttpResponse(200, '[{"t":1,"v":1}]'),
+            new HttpResponse(200, '[{"t":1,"v":1}]'),
+            new HttpResponse(200, '[{"t":1,"v":1}]'),
+        ]);
+
+        $client->macro->usInterestRate();
+        $client->macro->usCentralBankBalanceSheet();
+        $client->macro->usGDP();
+        $client->macro->usCoreInflationRate();
+        $client->macro->usMoneySupplyM2();
+        $client->macro->euroAreaInterestRate();
+        $urls = $mock->getCapturedUrls();
+
+        $this->assertSame([
+            'https://api.glassnode.com/v1/metrics/macro/us_interest_rate',
+            'https://api.glassnode.com/v1/metrics/macro/us_central_bank_balance_sheet',
+            'https://api.glassnode.com/v1/metrics/macro/us_gdp',
+            'https://api.glassnode.com/v1/metrics/macro/us_core_inflation_rate',
+            'https://api.glassnode.com/v1/metrics/macro/us_money_supply_m2',
+            'https://api.glassnode.com/v1/metrics/macro/euro_interest_rate',
+        ], $urls);
     }
 
     public function testIndicatorsSoprPath(): void

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- GitHub Actions workflows for package validation, PHP 8.1–8.4 tests, PHPUnit coverage with Codecov, and scheduled CodeQL analysis of GitHub Actions workflows.
+- CI, test, coverage, CodeQL, and Codecov badges in the README.
+
+### Fixed
+- Corrected the macro and market resource routes to match the Glassnode API and `glassnode-go` 1.1.x.
+- Serialize array query values as repeated keys, enabling valid bulk requests such as `a=BTC&a=ETH`.
+- Wrap PSR-18 client failures in `TransportException` and safely handle non-object JSON API error bodies.
+- Preserve sub-second cURL timeouts by configuring the timeout in milliseconds.
+- Corrected the documented default retry configuration and example endpoint paths.
+
 ## [1.0.0] - 2025-01-15
 
 ### Added

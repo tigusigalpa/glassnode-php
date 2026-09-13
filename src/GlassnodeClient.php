@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tigusigalpa\Glassnode;
 
 use Psr\Http\Client\ClientInterface as Psr18Client;
+use Psr\Http\Client\ClientExceptionInterface as Psr18ClientException;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Tigusigalpa\Glassnode\Exceptions\ApiException;
@@ -98,6 +99,18 @@ final class GlassnodeClient
         if ($config->apiKey === '') {
             throw new ConfigurationException(
                 'Glassnode API key is required. Set it via GlassnodeConfig or the GLASSNODE_API_KEY environment variable.'
+            );
+        }
+
+        if (!in_array($config->authMode, [GlassnodeConfig::AUTH_MODE_HEADER, GlassnodeConfig::AUTH_MODE_QUERY], true)) {
+            throw new ConfigurationException(
+                'Invalid authentication mode. Use GlassnodeConfig::AUTH_MODE_HEADER or GlassnodeConfig::AUTH_MODE_QUERY.'
+            );
+        }
+
+        if (($psrClient === null) !== ($requestFactory === null)) {
+            throw new ConfigurationException(
+                'A PSR-18 client and PSR-17 request factory must be supplied together.'
             );
         }
 
@@ -246,8 +259,9 @@ final class GlassnodeClient
             $query['api_key'] = $this->config->apiKey;
         }
 
-        if (!empty($query)) {
-            $url .= '?' . http_build_query($query);
+        $queryString = $this->buildQueryString($query);
+        if ($queryString !== '') {
+            $url .= '?' . $queryString;
         }
 
         return $url;
@@ -273,6 +287,38 @@ final class GlassnodeClient
     }
 
     /**
+     * Encode API query parameters. Lists are serialized as repeated keys,
+     * which is required by Glassnode bulk endpoints (e.g. a=BTC&a=ETH).
+     *
+     * @param array<string, mixed> $query
+     */
+    private function buildQueryString(array $query): string
+    {
+        $pairs = [];
+
+        foreach ($query as $name => $value) {
+            $values = is_array($value) ? $value : [$value];
+
+            foreach ($values as $item) {
+                if ($item === null) {
+                    continue;
+                }
+
+                if (is_array($item) || is_object($item)) {
+                    throw new ConfigurationException(
+                        "Query parameter '{$name}' must be a scalar value or a list of scalar values."
+                    );
+                }
+
+                $stringValue = is_bool($item) ? ($item ? '1' : '0') : (string) $item;
+                $pairs[] = rawurlencode((string) $name) . '=' . rawurlencode($stringValue);
+            }
+        }
+
+        return implode('&', $pairs);
+    }
+
+    /**
      * Send the HTTP request using either PSR-18 or the internal cURL transport.
      */
     private function sendRequest(string $url, array $headers): HttpResponse
@@ -289,13 +335,17 @@ final class GlassnodeClient
      */
     private function sendPsr18Request(string $url, array $headers): HttpResponse
     {
-        $request = $this->requestFactory->createRequest('GET', $url);
+        try {
+            $request = $this->requestFactory->createRequest('GET', $url);
 
-        foreach ($headers as $key => $value) {
-            $request = $request->withHeader($key, $value);
+            foreach ($headers as $key => $value) {
+                $request = $request->withHeader($key, $value);
+            }
+
+            $psrResponse = $this->psrClient->sendRequest($request);
+        } catch (Psr18ClientException $exception) {
+            throw new TransportException('PSR-18 request failed: ' . $exception->getMessage(), 0, $exception);
         }
-
-        $psrResponse = $this->psrClient->sendRequest($request);
 
         $responseHeaders = [];
         foreach ($psrResponse->getHeaders() as $key => $values) {
@@ -322,18 +372,19 @@ final class GlassnodeClient
         }
 
         $message = $this->extractMessage($decoded, $body);
+        $responseBody = is_array($decoded) ? $decoded : [];
         $requestId = $response->getHeader('x-request-id');
         $rateLimitLimit = $response->getHeader('x-rate-limit-limit');
         $rateLimitRemaining = $response->getHeader('x-rate-limit-remaining');
         $rateLimitReset = $response->getHeader('x-rate-limit-reset');
 
         throw match ($response->statusCode) {
-            400 => new BadRequestException($message, $decoded, $requestId),
-            401 => new UnauthorizedException($message, $decoded, $requestId),
-            404 => new NotFoundException($message, $decoded, $requestId),
+            400 => new BadRequestException($message, $responseBody, $requestId),
+            401 => new UnauthorizedException($message, $responseBody, $requestId),
+            404 => new NotFoundException($message, $responseBody, $requestId),
             429 => new RateLimitException(
                 $message,
-                $decoded,
+                $responseBody,
                 $rateLimitReset,
                 $rateLimitLimit,
                 $rateLimitRemaining,
@@ -342,7 +393,7 @@ final class GlassnodeClient
             default => new ApiException(
                 $message,
                 $response->statusCode,
-                $decoded,
+                $responseBody,
                 $requestId,
                 null,
                 $rateLimitLimit,
