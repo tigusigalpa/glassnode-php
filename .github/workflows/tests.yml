@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ['8.1', '8.2', '8.3', '8.4']
+        php-version: ['8.2', '8.3', '8.4']
     steps:
       - uses: actions/checkout@v5
 
@@ -37,3 +37,25 @@ jobs:
 
       - name: Run test suite
         run: vendor/bin/phpunit
+
+  php81-unit:
+    name: PHP 8.1 (unit suite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: curl, json
+          coverage: none
+
+      - name: Exclude the Laravel-only test harness
+        run: composer remove orchestra/testbench --dev --no-update --no-interaction
+
+      - name: Resolve PHP 8.1-compatible dependencies
+        run: composer update --prefer-dist --no-progress --no-interaction --prefer-stable
+
+      - name: Run unit test suite
+        run: vendor/bin/phpunit --testsuite Unit

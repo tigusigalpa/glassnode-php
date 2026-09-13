@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- GitHub Actions workflows for package validation, PHP 8.1–8.4 tests, PHPUnit coverage with Codecov, and scheduled CodeQL analysis of GitHub Actions workflows.
+- GitHub Actions workflows for package validation, PHP 8.1 unit compatibility and PHP 8.2–8.4 full tests, PHPUnit coverage with Codecov, and scheduled CodeQL analysis of GitHub Actions workflows.
 - CI, test, coverage, CodeQL, and Codecov badges in the README.
 
 ### Fixed
